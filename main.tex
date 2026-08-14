@@ -1,7 +1,7 @@
 \documentclass{article}
 \usepackage{graphicx} % Required for inserting images
 
-\title{techday5}
+\title{Comparing Linear and Polynomial Regression on the Diabetes Dataset}
 \author{Ralph Marcus Reyes}
 \date{August 2026}
 
@@ -10,5 +10,100 @@
 \maketitle
 
 \section{Introduction}
+
+This analysis uses the scikit-learn diabetes dataset, which contains 442
+observations, ten baseline features, and a quantitative measure of disease
+progression as the outcome. We compare an ordinary linear regression using the
+ten original features with an unregularized linear regression using all
+polynomial and interaction terms through degree three. The polynomial expansion
+contains 285 features. We first compare how closely the models fit the complete
+dataset, then evaluate them on a held-out test set, and finally compare their
+performance using five-fold cross-validation.
+
+\section{Full-data model comparison}
+
+Both models were initially fitted and evaluated on all 442 observations. The
+simple model had a training $R^2$ of 0.5177 and a root mean squared error (RMSE)
+of 53.48. The degree-three polynomial model had a substantially better apparent
+fit, with a training $R^2$ of 0.7985 and an RMSE of 34.56.
+
+\begin{table}[ht]
+    \centering
+    \begin{tabular}{lrr}
+        \hline
+        Model & Training $R^2$ & Training RMSE \\
+        \hline
+        Simple linear & 0.5177 & 53.48 \\
+        Degree-three polynomial & 0.7985 & 34.56 \\
+        \hline
+    \end{tabular}
+    \caption{Model fit when training and evaluation use the full dataset.}
+    \label{tab:training-fit}
+\end{table}
+
+These in-sample results favor the polynomial model, but they do not show how
+well either model predicts observations it has not seen. The polynomial model
+also estimates far more effects---285 features from 442 observations---and is
+therefore at much greater risk of overfitting.
+
+\section{Evaluation with a 20\% holdout set}
+
+The data were split reproducibly into 353 training observations and 89 test
+observations, with 20\% reserved for testing. Each model was fitted using only
+the training observations and then evaluated on the untouched test set. The
+simple model achieved a test $R^2$ of 0.4526 and an RMSE of 53.85. In contrast,
+the polynomial model produced a test $R^2$ of $-17.4236$ and an RMSE of 312.43.
+
+\begin{table}[ht]
+    \centering
+    \begin{tabular}{lrr}
+        \hline
+        Model & Test $R^2$ & Test RMSE \\
+        \hline
+        Simple linear & 0.4526 & 53.85 \\
+        Degree-three polynomial & $-17.4236$ & 312.43 \\
+        \hline
+    \end{tabular}
+    \caption{Performance on the held-out 20\% test set.}
+    \label{tab:test-fit}
+\end{table}
+
+The negative $R^2$ for the polynomial model means that it predicts the held-out
+data worse than a baseline that always predicts the test-set mean. Thus, its
+improved training fit does not generalize to unseen observations.
+
+\section{Five-fold cross-validation}
+
+Five-fold cross-validation provides a broader comparison by rotating which
+fifth of the data is held out. Both models used the same folds, and the
+polynomial expansion was fitted using only the training observations within
+each fold. Table~\ref{tab:cross-validation} reports the validation $R^2$ scores.
+
+\begin{table}[ht]
+    \centering
+    \begin{tabular}{crr}
+        \hline
+        Fold & Simple linear & Degree-three polynomial \\
+        \hline
+        1 & 0.4296 & $-8.2132$ \\
+        2 & 0.5226 & $-27.7102$ \\
+        3 & 0.4827 & $-19.5143$ \\
+        4 & 0.4265 & $-537.7779$ \\
+        5 & 0.5502 & $-577{,}989.9806$ \\
+        \hline
+        Mean & 0.4823 & $-115{,}716.6392$ \\
+        \hline
+    \end{tabular}
+    \caption{Five-fold cross-validation $R^2$ scores.}
+    \label{tab:cross-validation}
+\end{table}
+
+The simple model has positive and relatively consistent performance in every
+fold, explaining an average of 48.23\% of the validation-outcome variation. The
+polynomial model has a negative $R^2$ in every fold and is extremely unstable
+across folds. The holdout and cross-validation results therefore lead to the
+same conclusion: despite its stronger in-sample fit, the degree-three model
+severely overfits, while the simple linear model is the more reliable choice
+for unseen data.
 
 \end{document}
